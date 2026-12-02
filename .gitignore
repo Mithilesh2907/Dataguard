@@ -1,0 +1,26 @@
+# Local settings and credentials
+.env
+.env.*
+!.env.example
+.databrickscfg
+.databricks/
+.aws/
+*.pem
+*.key
+# Local metadata and uploaded files
+*.db
+*.db-*
+*.sqlite*
+uploads/
+exports/
+# Development artifacts
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+node_modules/
+dist/
+*.tsbuildinfo
+.vscode/
+*.log

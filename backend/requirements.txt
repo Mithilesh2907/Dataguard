@@ -1,0 +1,13 @@
+# Local metadata/API (Python 3.11 is the reference interpreter)
+fastapi>=0.115.12,<1
+uvicorn>=0.34,<1
+pydantic>=2.11,<3
+pydantic-settings>=2.9,<3
+SQLAlchemy>=2.0.40,<2.1
+alembic>=1.15,<2
+# Remote integration contracts; adapters arrive in Stage 3.
+databricks-sdk~=0.57.0
+databricks-sql-connector>=4.0,<5
+# Manual tests and FastAPI TestClient
+pytest>=8.3,<9
+httpx>=0.28,<0.29

@@ -1,0 +1,26 @@
+# Implementation plan
+
+## Stage 1 · Foundation and architecture
+
+**Scope** Establish a local, inspectable project with one working API contract, a React consumer, metadata definitions, and stable boundaries for later development.
+
+| Deliverable | Source acceptance criterion |
+| --- | --- |
+| Stage governance | Root agent instructions, plan, setup guide and truthful status record the one-stage gate. |
+| Local application | FastAPI exposes a typed health route under /api/v1. React renders its actual response, loading and failure states. Neither entry point requires workspace access. |
+| Configuration and dependencies | Both apps declare dependencies and provide explained configuration examples. Only the backend reads Databricks settings. |
+| Metadata | SQLAlchemy models and a frozen initial Alembic revision agree on identifiers, ownership, constraints, tables and indexes. Migration is manual. |
+| Remote contracts | Architecture and sequence diagrams, ER diagram, logical Delta schemas, endpoint shapes, job handoff and typed integration interfaces specify how future stages fit together. |
+| Handoff | Manual PowerShell steps include expected results and troubleshooting. Foundation tests are provided as source. Perform static checks only. |
+
+## Remaining gates
+
+| Stage | Deliverables after authorization | Acceptance boundary |
+| --- | --- | --- |
+| 2 | Workspace/Delta setup source, parameterized notebooks, ingestion, profiling, 18 rules, scoring, Silver/quarantine/Gold, samples and generator | Document expected results, null and retry behavior, tests and manual verification. |
+| 3 | Auth and ownership, metadata APIs, SDK/SQL adapters, upload, job templates, run/retry/cancel, revalidation, core exports | Async run IDs, scoped reads, error handling, mocked adapter tests. |
+| 4 | Responsive application, themes, routing, real data management, profiling, rules, pipeline and quarantine screens | Manual MVP walkthrough traces CSV upload to displayed Gold results. |
+| 5 | Historical schema and statistical drift, freshness, lineage, alerts, advanced exports | Integrate Spark, APIs and UI. Document thresholds and edition limitations. |
+| 6 | Cross-stage review, security and performance fixes, coverage and complete documentation | Final inventory, verification checklist, known limitations and truthful runtime status. |
+
+Each stage needs its own authorization. Update the relevant row with specific deliverables and checks before starting that stage.
