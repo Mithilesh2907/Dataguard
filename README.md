@@ -2,7 +2,7 @@
 
 DataGuard is a staged data quality and pipeline observability project for a Windows workstation and Databricks. It addresses a practical question after each upload: which records passed, which failed, and which rules explain the result?
 
-**Available in Stage 1** A local React connection status page, a FastAPI health endpoint, application metadata models and their initial migration. The page queries the API and can retry a failed request. Processing, authentication and the dashboard are scheduled for later stages.
+**Through Stage 3** FastAPI supports local accounts, uploads, rules, Lakeflow execution, published reports, quarantine revalidation and exports. The local React page displays API health. The full workflow is available through the backend source and its [manual verification guide](docs/STAGE_3.md). The operational React screens belong to Stage 4.
 
 ## Intended data flow
 

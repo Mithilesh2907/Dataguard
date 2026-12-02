@@ -1,0 +1,144 @@
+{
+  "name": "DataGuard validation",
+  "max_concurrent_runs": 1,
+  "queue": {
+    "enabled": true
+  },
+  "parameters": [
+    {
+      "name": "dataset_id",
+      "default": ""
+    },
+    {
+      "name": "version_id",
+      "default": ""
+    },
+    {
+      "name": "batch_id",
+      "default": ""
+    },
+    {
+      "name": "run_id",
+      "default": ""
+    },
+    {
+      "name": "contract_version",
+      "default": "1"
+    },
+    {
+      "name": "manifest_path",
+      "default": ""
+    },
+    {
+      "name": "catalog",
+      "default": "workspace"
+    },
+    {
+      "name": "bronze_schema",
+      "default": "bronze"
+    },
+    {
+      "name": "silver_schema",
+      "default": "silver"
+    },
+    {
+      "name": "quarantine_schema",
+      "default": "quarantine"
+    },
+    {
+      "name": "gold_schema",
+      "default": "gold"
+    },
+    {
+      "name": "volume",
+      "default": "uploads"
+    }
+  ],
+  "tasks": [
+    {
+      "task_key": "ingest",
+      "notebook_task": {
+        "notebook_path": "/Workspace/Shared/DataGuard/notebooks/01_ingestion",
+        "source": "WORKSPACE",
+        "base_parameters": {
+          "attempt": "{{task.execution_count}}"
+        }
+      },
+      "max_retries": 1,
+      "min_retry_interval_millis": 30000,
+      "timeout_seconds": 3600
+    },
+    {
+      "task_key": "profile",
+      "depends_on": [
+        {
+          "task_key": "ingest"
+        }
+      ],
+      "notebook_task": {
+        "notebook_path": "/Workspace/Shared/DataGuard/notebooks/02_profiling",
+        "source": "WORKSPACE",
+        "base_parameters": {
+          "attempt": "{{task.execution_count}}"
+        }
+      },
+      "max_retries": 1,
+      "min_retry_interval_millis": 30000,
+      "timeout_seconds": 3600
+    },
+    {
+      "task_key": "evaluate",
+      "depends_on": [
+        {
+          "task_key": "profile"
+        }
+      ],
+      "notebook_task": {
+        "notebook_path": "/Workspace/Shared/DataGuard/notebooks/03_validation",
+        "source": "WORKSPACE",
+        "base_parameters": {
+          "attempt": "{{task.execution_count}}"
+        }
+      },
+      "max_retries": 1,
+      "min_retry_interval_millis": 30000,
+      "timeout_seconds": 3600
+    },
+    {
+      "task_key": "split",
+      "depends_on": [
+        {
+          "task_key": "evaluate"
+        }
+      ],
+      "notebook_task": {
+        "notebook_path": "/Workspace/Shared/DataGuard/notebooks/04_silver_processing",
+        "source": "WORKSPACE",
+        "base_parameters": {
+          "attempt": "{{task.execution_count}}"
+        }
+      },
+      "max_retries": 1,
+      "min_retry_interval_millis": 30000,
+      "timeout_seconds": 3600
+    },
+    {
+      "task_key": "gold",
+      "depends_on": [
+        {
+          "task_key": "split"
+        }
+      ],
+      "notebook_task": {
+        "notebook_path": "/Workspace/Shared/DataGuard/notebooks/05_gold_metrics",
+        "source": "WORKSPACE",
+        "base_parameters": {
+          "attempt": "{{task.execution_count}}"
+        }
+      },
+      "max_retries": 1,
+      "min_retry_interval_millis": 30000,
+      "timeout_seconds": 3600
+    }
+  ]
+}

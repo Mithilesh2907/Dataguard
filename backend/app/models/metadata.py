@@ -370,6 +370,25 @@ class Alert(Base):
     )
 
 
+class LoginSession(Base):
+    __tablename__ = "login_sessions"
+    digest: Mapped[str] = mapped_column(String(64), primary_key=True)
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))
+    expires_at: Mapped[datetime] = mapped_column(DateTime())
+
+
+class Submission(Base):
+    """Immutable request identity and rule snapshot for replay after a network failure."""
+    __tablename__ = "submissions"
+    __table_args__ = (UniqueConstraint("owner_id", "request_key"),)
+    run_id: Mapped[str] = mapped_column(ForeignKey("pipeline_runs.id"), primary_key=True)
+    owner_id: Mapped[str] = mapped_column(ForeignKey("users.id"))
+    request_key: Mapped[str] = mapped_column(String(64))
+    fingerprint: Mapped[str] = mapped_column(String(64))
+    manifest: Mapped[dict] = mapped_column(JSON())
+    ready: Mapped[bool] = mapped_column(Boolean(), default=False)
+
+
 class ApplicationSetting(Base):
     __tablename__ = "application_settings"
     __table_args__ = (

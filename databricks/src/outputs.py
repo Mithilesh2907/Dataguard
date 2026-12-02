@@ -9,6 +9,13 @@ def split(ctx):
     rejected = F.coalesce(F.col("highest_severity").isin("critical","error"),F.lit(False))
     bad = evaluated.where(rejected).withColumn("detected_at",F.current_timestamp()).withColumn(
         "resolution_status",F.lit("open")).withColumn("remediation_event_ids",F.array().cast("array<string>"))
+    if ctx.manifest.get("remediation"):
+        from remediation import audit
+        history = audit(ctx,evaluated)
+        originals = ctx.scoped("bronze.records",batch=True).where("entry_kind='record'").select(
+            "record_id","original_json","malformed_text")
+        bad = bad.drop("original_json","malformed_text").join(originals,"record_id").join(history,"record_id","left")
+        bad = bad.withColumn("remediation_event_ids",F.coalesce("history_ids","remediation_event_ids")).drop("history_ids")
     ctx.write(bad,"quarantine.records")
     good = df.join(evaluated.where(~rejected).select("record_id","failures"),"record_id")
     conversions = {r["target_columns"][0]:r["parameters"]["type"] for r in ctx.manifest["rules"]

@@ -1,4 +1,6 @@
-# Manual setup · Stages 1 and 2
+# Manual setup · Stages 1–3
+
+The [Stage 3 backend walkthrough](docs/STAGE_3.md) covers upgrading an existing installation, configuring a Lakeflow job and warehouse, authentication, uploading a dataset, polling, remediation, exports and tests.
 
 For Stage 2, follow the [workspace setup and manual customer-batch verification](docs/STAGE_2.md). The notebooks run independently of the local API. Use the local setup below to inspect the Stage 1 application.
 
@@ -55,7 +57,7 @@ Alembic applies versioned schema changes. In a fresh installation the upgrade be
 .\.venv\Scripts\python.exe -m alembic check
 ```
 
-The first command prints SQL without connecting. The second applies revision 0001_foundation. Expect current to include `0001_foundation (head)` and check to report no new upgrade operations. The health endpoint itself does not depend on database initialization.
+The first command prints SQL without connecting. The second applies both revisions. Expect current to include `0002_submissions (head)` and check to report no new upgrade operations. The health endpoint itself does not depend on database initialization.
 
 ## 5. Start both local processes
 

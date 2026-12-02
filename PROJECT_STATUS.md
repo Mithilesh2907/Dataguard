@@ -1,19 +1,29 @@
 # Project status
 
-**Stage 2 of 6 · Core data engineering source complete · Runtime verification pending**
+**Stage 3 of 6 · Backend and orchestration source complete · Runtime verification pending**
 
-The owner authorized Stage 2 after the foundation. Stage 3 awaits explicit advancement.
+The owner authorized Stage 3 after the core data engineering handoff. Stage 4 awaits explicit advancement.
 
 | Stage | Source status |
 | --- | --- |
 | 1 · Foundation and architecture | Complete. Local setup and runtime acceptance remain with the owner. |
 | 2 · Databricks and core data engineering | Source complete. Manual runtime verification pending. |
-| 3 · FastAPI backend and orchestration | Pending. |
+| 3 · FastAPI backend and orchestration | Source complete. Unit, integration and workspace verification pending. |
 | 4 · React frontend and end-to-end MVP | Pending. |
 | 5 · Advanced observability | Pending. |
 | 6 · Quality, security and final documentation | Pending. |
 
-## Stage 2 handoff
+## Stage 3 handoff
+
+- **Backend sources** Added auth, context, datasets, pipelines, rules, reports, remediation and settings API modules, request schemas, HTTP limits/error handling, workspace/SQL adapter, execution and scheduling services. Updated app startup, configuration, integration contracts, metadata models and dependencies. Revision 0002 adds session digests and durable per-owner submission reservations.
+- **Databricks sources** Added databricks/jobs/dataguard.json and databricks/src/remediation.py. Updated Bronze candidate reads and Silver/quarantine processing for audited revalidation. Original source files and Bronze rows remain available across edits and exclusions.
+- **Guides** Updated README, implementation plan, setup, API and database documentation. docs/STAGE_3.md includes migration, workspace configuration, sample upload, polling, expected scores, correction and export commands.
+- **Tests written, unexecuted** backend/tests/test_stage3.py covers isolated HTTP/auth, cross-owner reads, validation, upload limits, replay after uncertain submission, publication and remediation. backend/tests/test_remote.py covers SDK submission, run state mapping, parameterized SQL and remote error translation. Existing migration tests target head.
+- **Manual setup** Install revised dependencies, apply both revisions, import updated notebook modules, configure the job/Volume/warehouse and one supported backend credential method. One backend process coordinates local operations; optional schedules run only while it is active. Reuse the original key and bytes to recover interrupted uploads.
+- **Verification boundary** Static syntax, local imports, route registration source, migration linkage, job notebook paths and manifest parameters reviewed. Dependency compatibility, API startup, tests, remote permissions, SQL connector behavior, real job execution, cancellation and revalidation await manual verification.
+- **Outstanding scope** No known missing Stage 3 source deliverables. The Stage 4 React workflow, Stage 5 advanced observability and Stage 6 final review are pending. Dataset deletion protects retained history; confirmed archive is available. Exports are capped at 5,000 rows per request and can be paged by run.
+
+## Stage 2 historical handoff
 
 Added six numbered notebooks, Delta definitions in databricks/sql/schemas.json and processing modules in databricks/src (runtime, bronze, csv_source, reports, rules and outputs). Added six sample files, a customer manifest, the configurable generator, two pytest modules and a remote verification notebook. Updated the plan, README and setup guide. The walkthrough in docs/STAGE_2.md specifies notebook parameters, expected counts, metric definitions, null handling, limits and manual commands.
 

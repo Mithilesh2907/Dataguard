@@ -1,47 +1,62 @@
-# HTTP API
+# DataGuard HTTP API
 
-Base URL in local development is `http://127.0.0.1:8000/api/v1`. Interactive documentation at `/docs` and schema at `/openapi.json` describe implemented routes only.
+Local base URL is `http://127.0.0.1:8000/api/v1`. Use `/docs` for interactive request schemas. Dates in SQLite represent UTC. Application IDs are UUIDs. Provider run and job IDs are integers.
 
-## Available in Stage 1
+## Authentication and configuration
 
-`GET /health` is public. Success is HTTP 200 with `{"status":"ok","databricks":"unconfigured"}` when the workspace host is absent. With a host present the second field is `"unverified"`, even when credentials or other settings are missing. No database or remote probes are part of this contract.
+| Method and path | Request and response |
+| --- | --- |
+| GET /health | Public liveness. Returns status=ok and databricks=unconfigured or unverified based on the workspace host setting. |
+| POST /auth/register | JSON email and password (10–256 characters). Returns 201 public user. |
+| POST /auth/login | Same credentials. Returns access_token, token_type=bearer and expires_in seconds. |
+| GET /auth/me | Returns authenticated user ID, email and creation time. |
+| GET /settings | Returns page-size default, remote configuration indicator and scheduler availability. |
+| PATCH /settings | JSON page_size (1–200). Returns saved defaults. |
+| POST /settings/connection-check | Performs workspace, Volume and warehouse checks. Returns connected or a sanitized error. |
 
-## Reserved contracts
+All other endpoints require `Authorization: Bearer <token>`. Sessions store a token digest and expiry in SQLite. Dataset ownership applies before all remote data reads and submissions. The local service assumes a single trusted workstation and a single backend worker. Bind it to loopback.
 
-All paths below are relative to the versioned base. Stages 3–5 will add them. JSON field names use snake_case. Identifiers are UUID strings except for numeric remote job/run IDs. A list response uses `{"items":[],"offset":0,"limit":50,"has_more":false}`. Default limit 50, allowed range 1–200, offset ≥ 0. Use a deterministic secondary ID sort. Overview metrics carry observation timestamps. An unavailable metric is null.
+## Datasets, rules and pipelines
 
-| Method and path | Input | Success contract |
-| --- | --- | --- |
-| POST /auth/register, /auth/login | email and password | 201 public user; 200 access_token, token_type=bearer and expires_in seconds, respectively |
-| GET /auth/me | Bearer token | 200 user ID and email |
-| GET /dashboard | Optional date range | 200 owner-scoped counts, trends, recent runs and attention list |
-| GET /datasets | Search, archive flag, page | 200 dataset page |
-| POST /datasets | Multipart file, name, optional description, CSV options and Idempotency-Key | 202 dataset_id, version_id, batch_id and run_id |
-| GET, PATCH /datasets/{id} | UUID; editable metadata or confirmed archive action for PATCH | 200 dataset metadata |
-| DELETE /datasets/{id} | Explicit confirmation and authenticated ownership | 204 after supported purge, or 409 when retained history blocks it |
-| GET, POST /datasets/{id}/versions | Page; new file plus reader options and Idempotency-Key for POST | 200 version page or 202 accepted upload references |
-| GET /datasets/{id}/preview | Version ID, permitted layer, page and run ID for derived data | 200 page of ordered records plus column descriptors |
-| GET /datasets/{id}/schema, /profile, /quality | Version ID, optional successful run ID | 200 schema snapshot, page of column profiles, or quality summary |
-| GET /datasets/{id}/drift, /freshness | Baseline/current version or check range | 200 drift comparisons or latest status with next expected time (Stage 5) |
-| GET, POST /rules | Dataset ID, or rule definition | 200 rule page or 201 rule |
-| PATCH, DELETE /rules/{id} | Editable rule fields or confirmed deletion | 200 rule or 204 |
-| GET, POST /pipelines | Dataset filter or pipeline configuration | 200 pipeline page or 201 pipeline |
-| GET, PATCH /pipelines/{id} | UUID or config edit | 200 pipeline with job reference, task dependencies and scheduling metadata |
-| POST /pipelines/{id}/run | Version ID and Idempotency-Key | 202 local run ID and status |
-| GET /runs, /runs/{id} | Dataset/state/page filters or a run ID | 200 page or run with remote ID, tasks, UTC timing and sanitized errors |
-| POST /runs/{id}/retry, /cancel | Authorized run ID; key for retry | 202 accepted run reference or cancellation request |
-| GET /quarantine | Dataset/run, rule ID, severity and page | 200 rejected record page with failures and resolution state |
-| POST /remediation | Source run/record IDs, action, optional corrected values and request key | 202 immutable event ID and revalidation reference where applicable |
-| GET /lineage | Dataset and optional run ID | 200 application-generated nodes and edges (Stage 5) |
-| GET /alerts, PATCH /alerts/{id} | Filters/page or acknowledgement | 200 page or acknowledged alert (Stage 5) |
-| GET, PUT /alerts/configurations | Dataset and threshold configuration | 200 authorized alert configuration (Stage 5) |
-| GET /exports | Dataset, run, allowlisted report, CSV/JSON and limit | 200 bounded attachment stream. Additional report types in Stage 5. |
-| GET, PATCH /settings | Authenticated user or validated non-secret defaults | 200 public settings, including sanitized connection state |
+| Method and path | Request and response |
+| --- | --- |
+| GET /datasets | search, archived (default false), offset and limit. Returns dataset page. |
+| POST /datasets | Multipart file, name, optional description and reader_options JSON string. Creates dataset, version, default pipeline and initial run; returns 202 submission references. |
+| GET /datasets/{id} | Dataset metadata. |
+| PATCH /datasets/{id} | Editable name/description or archive boolean with confirm=true in the JSON body. |
+| DELETE /datasets/{id}?confirm=true | 204 for a deletable dataset, 409 for retained metadata. |
+| GET, POST /datasets/{id}/versions | Version history page or multipart file and reader_options. POST returns 202. |
+| GET, POST /rules | Filter list by dataset_id. Create with dataset_id, name, description, rule_type, target_columns, parameters, severity and enabled. Returns 201 rule. |
+| PATCH, DELETE /rules/{id} | Partial rule fields including enabled. Delete requires confirm=true query. |
+| GET, POST /pipelines | Filter list by dataset_id. Create with dataset_id and name. Backend assigns the configured job ID. |
+| GET, PATCH /pipelines/{id} | Detail includes ordered task keys. Edit name and/or interval_minutes. Null removes schedule. |
+| POST /pipelines/{id}/run | JSON version_id. Returns 202 submission references. |
+| GET /runs | Filter by dataset_id or status. Returns stored execution references. |
+| GET /runs/{id} | Reconcile with Lakeflow and return run, task attempts, timing, sanitized error and duration_seconds. Poll this endpoint while active. |
+| POST /runs/{id}/retry | Retry a failed, canceled or skipped execution with its saved manifest snapshot. Returns 202. |
+| POST /runs/{id}/cancel | Request cancellation. Returns 202; poll until the provider reports a terminal outcome. |
 
-### Shared policies for later routes
+All upload, run, retry and remediation requests require an **Idempotency-Key** header (1–64 ASCII letters, digits, dash, dot, underscore or colon). Use a fresh key per distinct operation. Replaying the same operation recovers the stored run identity. A conflicting body returns 409. A 202 contains dataset_id, version_id, batch_id, run_id and status. View the remote ID in run detail. Pending file reservations require the original file or correction to resume.
 
-- Require an expiring bearer token outside health and authentication entry points. Resolve ownership before remote work. Return 404 for missing or inaccessible objects.
-- Uploads stream into a bounded staging flow. Validate extension, content, delimiter, encoding and size; keep user filenames out of path construction. A reused idempotency key with incompatible input returns 409. Failed submissions are recoverable using the stable run identity.
-- Rules carry id, dataset_id, name, description, target_columns, rule_type, validated parameters, severity, enabled, created_at and updated_at. Accept known operators and parameter shapes only. Normalize a single target to a one-item list.
-- A pending run response contains local id, dataset_id, pipeline_id, version_id, status and nullable remote_run_id. Clients poll until terminal, with backoff. Dataset reports default to the latest published successful run for the selected version and identify it in the response.
-- Planned error envelope is `{"error":{"code":"remote_unavailable","message":"Workspace unavailable","request_id":"…"}}`. Use 401 for invalid/expired authentication, 409 for conflicts or unpublished results, 413 for oversized uploads, 422 for input validation, 429 for throttling, 503 for disconnected/unavailable processing, and 504 for remote timeouts. Honor Retry-After where applicable. Stage 1 has no business-error handlers.
+CSV options are header (boolean), delimiter and encoding. JSON accepts multiLine (boolean). Parquet uses empty options. File names are restricted to simple names and the file size is bounded by UPLOAD_LIMIT_BYTES and the 50 MiB processing ceiling. Content parsing and quarantine take place in Spark.
+
+## Published analytical data
+
+| Method and path | Request and response |
+| --- | --- |
+| GET /dashboard | Owner-scoped active dataset count, counts and weighted quality across latest successful runs, pipeline success rate, recent runs, up to 30 successful run metrics and datasets with rejects. Active alert count is null pending Stage 5. |
+| GET /datasets/{id}/preview | layer=bronze or silver, optional version_id and run_id. Returns ordered records plus source_columns. Silver typed records appear under values. |
+| GET /datasets/{id}/schema | Spark schema snapshots, with schema_json as serialized StructType JSON. |
+| GET /datasets/{id}/profile | Column profile rows. |
+| GET /datasets/{id}/quality | Dataset quality summary as a one-item report page. |
+| GET /datasets/{id}/violations | Rule-level counts from Gold. |
+| GET /quarantine | Required dataset_id, optional version_id, run_id, highest severity (severity), failed rule_id, offset and limit. |
+| GET /remediation | Required source_run_id, optional pagination. Returns immutable local event references and revalidation run IDs. |
+| POST /remediation | JSON source_run_id, record_id, action and complete corrected_values for correct. Other actions are exclude and resolve_duplicate. Returns 202 with event_id and run references. |
+| GET /exports | Required dataset_id and report (silver, quarantine, profile, quality, violations, runs). Optional run_id, format=csv/json, offset and limit. Returns an attachment. |
+
+Report reads default to the latest successful run, optionally within the chosen version. Pin the run ID when paging. Analytical responses include dataset_id, version_id and run_id. All list pages include items, offset, limit and has_more; default page size is 50 and the limit is 200. Exports default to 1,000 rows with a maximum of 5,000 per request. Analytical exports fetch 100 rows per warehouse query. Repeat with offset and the same run ID for larger extracts. Discard an interrupted download and replay it.
+
+Errors include error.code, error.message and error.request_id. Common HTTP statuses are 401 for authentication, 404 for unavailable objects, 409 for conflicts or unpublished output, 413 for upload limits, 422 for invalid input and 503 for unavailable dependencies. Unavailable and unowned dataset IDs return the same response. Provider diagnostics stay in Lakeflow. Scheduled freshness, drift, lineage, alerts and advanced exports are assigned to Stage 5.
+
+Follow the [Stage 3 walkthrough](STAGE_3.md) for complete PowerShell examples.

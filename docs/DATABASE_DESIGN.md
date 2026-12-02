@@ -1,10 +1,15 @@
 # Local metadata schema
 
+Revision 0002 adds login_sessions (token digest, user FK and UTC expiry) and submissions (run PK/FK, owner FK, owner-scoped unique request key, fingerprint, immutable manifest snapshot and ready flag). The snapshot contains rules and references to correction files. Correction values stay in the Volume.
+
 The source of truth is the [ORM module](../backend/app/models/metadata.py) and its [frozen initial revision](../backend/migrations/versions/0001_foundation.py). IDs are application-issued UUID strings. Database-generated timestamps use UTC. Dates stored by SQLite have no zone suffix, so serialize them as UTC at the API boundary.
 
 ```mermaid
 erDiagram
     USERS ||--o{ DATASETS : owns
+    USERS ||--o{ LOGIN_SESSIONS : authenticates
+    USERS ||--o{ SUBMISSIONS : requests
+    PIPELINE_RUNS ||--o| SUBMISSIONS : reserves
     USERS ||--o{ APPLICATION_SETTINGS : configures
     DATASETS ||--o{ DATASET_VERSIONS : versions
     DATASETS ||--o{ VALIDATION_RULES : governs

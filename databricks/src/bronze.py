@@ -50,4 +50,6 @@ def records(ctx):
     snapshot = ctx.scoped("bronze.schema_snapshots",batch=True).select("schema_json").first()
     schema = T.StructType.fromJson(json.loads(snapshot.schema_json))
     frame = ctx.scoped("bronze.records",batch=True).where("entry_kind = 'record'")
-    return frame.withColumn("values",F.from_json("original_json",schema)), schema
+    from remediation import candidates
+    frame = candidates(ctx,frame,schema)
+    return frame.withColumn("values",F.from_json("original_json",schema,{"mode":"FAILFAST"})), schema

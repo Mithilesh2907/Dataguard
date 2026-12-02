@@ -17,6 +17,10 @@
 
 Deliver the manual setup notebook, Delta schema definitions, immutable Bronze ingestion, column profiles, 18 rule operators, severity-aware routing and run-scoped Gold reports. Acceptance includes five synthetic dataset families, retry and scoring checks, a configurable generator and a manual workspace walkthrough. Review statically.
 
+## Stage 3 · Authorized
+
+Deliver local authentication, owner-scoped metadata and reports, immutable uploads and job manifests, asynchronous submission, polling, cancellation and retry, remediation with revalidation, bounded exports, a manual Lakeflow template, API documentation and isolated backend tests. Acceptance follows a version from upload to published reports, including partial-failure recovery and rejection of cross-owner access. Perform static inspection only.
+
 ## Remaining gates
 
 | Stage | Deliverables after authorization | Acceptance boundary |

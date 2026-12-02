@@ -1,6 +1,7 @@
 from pathlib import Path
+from urllib.parse import urlsplit
 
-from pydantic import Field, SecretStr
+from pydantic import Field, SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -15,6 +16,7 @@ class Settings(BaseSettings):
     )
 
     database_url: str = "sqlite:///./dataguard.db"
+    schedule_enabled: bool = False
     cors_origins: list[str] = ["http://127.0.0.1:5173", "http://localhost:5173"]
     upload_limit_bytes: int = Field(default=50 * 1024 * 1024, gt=0)
     databricks_host: str | None = None
@@ -31,3 +33,13 @@ class Settings(BaseSettings):
     databricks_quarantine_schema: str | None = None
     databricks_volume: str | None = None
     databricks_job_id: int | None = Field(default=None, gt=0)
+
+    @field_validator("databricks_host")
+    @classmethod
+    def workspace_origin(cls, value: str | None) -> str | None:
+        if value:
+            url = urlsplit(value)
+            if (url.scheme!="https" or not url.hostname or url.username or url.password
+                    or url.query or url.fragment or url.path not in ("","/")):
+                raise ValueError("Expected an HTTPS workspace origin")
+        return value

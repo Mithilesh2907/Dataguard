@@ -1,8 +1,10 @@
-"""Boundaries for future remote adapters. Construction and imports perform no I/O."""
+"""Typed workspace/warehouse boundary and public-safe failure categories."""
 from dataclasses import dataclass
+from datetime import datetime
 from enum import StrEnum
 from typing import BinaryIO, Literal, Protocol
-from uuid import UUID
+
+from app.models.metadata import DatasetVersion, PipelineRun
 
 
 class RemoteErrorKind(StrEnum):
@@ -21,22 +23,7 @@ class RemoteError(Exception):
         super().__init__(kind.value)
 
 
-@dataclass(frozen=True)
-class BatchRef:
-    dataset_id: UUID
-    version_id: UUID
-    batch_id: UUID
-
-
-@dataclass(frozen=True)
-class RunRequest:
-    batch: BatchRef
-    run_id: UUID
-    manifest_path: str
-    contract_version: Literal[1] = 1
-
-
-RunState = Literal["pending", "queued", "running", "succeeded", "failed", "canceled", "skipped"]
+RunState = Literal["pending","queued","running","succeeded","failed","canceled","skipped"]
 
 
 @dataclass(frozen=True)
@@ -44,35 +31,27 @@ class TaskStatus:
     task_key: str
     attempt: int
     state: RunState
+    started_at: datetime | None
+    ended_at: datetime | None
 
 
 @dataclass(frozen=True)
 class RunStatus:
-    remote_run_id: int
     state: RunState
-    tasks: tuple[TaskStatus, ...]
+    started_at: datetime | None
+    ended_at: datetime | None
+    tasks: tuple[TaskStatus,...]
 
 
 class WorkspacePort(Protocol):
-    """Future backend adapter authenticates with one configured workspace identity."""
-
     def verify_access(self) -> None: ...
-    def verify_volume(self, catalog: str, schema: str, volume: str) -> None: ...
-    def upload(self, volume_path: str, content: BinaryIO) -> None: ...
-    def submit(self, job_id: int, request: RunRequest) -> int: ...
-    def status(self, remote_run_id: int) -> RunStatus: ...
-    def cancel(self, remote_run_id: int) -> None: ...
-
-
-Report = Literal[
-    "bronze", "silver", "quarantine", "schema", "profile", "quality",
-    "violations", "schema_drift", "data_drift", "freshness",
-]
+    def root(self,dataset_id: str) -> str: ...
+    def upload(self,path: str,stream: BinaryIO) -> None: ...
+    def submit(self,job_id: int,manifest: dict,path: str) -> int: ...
+    def status(self,remote_id: int) -> RunStatus: ...
+    def cancel(self,remote_id: int) -> None: ...
 
 
 class AnalyticsPort(Protocol):
-    """Read allowlisted reports with bounded, ordered pagination after authorization."""
-
-    def read_page(
-        self, report: Report, batch: BatchRef, run_id: UUID, *, offset: int, limit: int
-    ) -> list[dict[str, object]]: ...
+    def read(self,kind: str,version: DatasetVersion,run: PipelineRun,offset: int,limit: int,
+             *,record_id=None,severity=None,rule_id=None) -> list[dict]: ...
