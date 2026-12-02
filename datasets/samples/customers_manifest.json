@@ -1,0 +1,63 @@
+{
+  "dataset_id": "00000000-0000-4000-8000-000000000001",
+  "version_id": "00000000-0000-4000-8000-000000000002",
+  "batch_id": "00000000-0000-4000-8000-000000000003",
+  "run_id": "00000000-0000-4000-8000-000000000004",
+  "contract_version": 1,
+  "source_format": "csv",
+  "source_name": "customers.csv",
+  "source_path": "/Volumes/workspace/bronze/uploads/datasets/00000000-0000-4000-8000-000000000001/batches/00000000-0000-4000-8000-000000000003/source.csv",
+  "size_bytes": 97,
+  "reader_options": {
+    "header": true
+  },
+  "rules": [
+    {
+      "id": "00000000-0000-4000-8000-000000000010",
+      "name": "Email required",
+      "target_columns": [
+        "email"
+      ],
+      "rule_type": "not_null",
+      "parameters": {},
+      "severity": "error",
+      "enabled": true
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000011",
+      "name": "Email format",
+      "target_columns": [
+        "email"
+      ],
+      "rule_type": "email",
+      "parameters": {},
+      "severity": "error",
+      "enabled": true
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000012",
+      "name": "Adult age",
+      "target_columns": [
+        "age"
+      ],
+      "rule_type": "range",
+      "parameters": {
+        "min": 18,
+        "max": 100
+      },
+      "severity": "error",
+      "enabled": true
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000013",
+      "name": "Repeated ID",
+      "target_columns": [
+        "id"
+      ],
+      "rule_type": "unique",
+      "parameters": {},
+      "severity": "warning",
+      "enabled": true
+    }
+  ]
+}

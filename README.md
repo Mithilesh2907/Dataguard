@@ -6,6 +6,8 @@ DataGuard is a staged data quality and pipeline observability project for a Wind
 
 ## Intended data flow
 
+Stage 2 adds manual Databricks processing from source upload through Bronze, profiling, rule evaluation, Silver, quarantine and Gold. Start with the [sample batch walkthrough](docs/STAGE_2.md).
+
 ```mermaid
 flowchart LR
     UI[React + Vite] --> API[FastAPI]

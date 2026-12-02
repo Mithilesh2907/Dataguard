@@ -1,4 +1,6 @@
-# Manual setup · Stage 1
+# Manual setup · Stages 1 and 2
+
+For Stage 2, follow the [workspace setup and manual customer-batch verification](docs/STAGE_2.md). The notebooks run independently of the local API. Use the local setup below to inspect the Stage 1 application.
 
 These steps are for the project owner to run in Windows PowerShell. Stage 1 can be verified locally with the Databricks fields blank. Commands and expected results below have been reviewed as source; runtime verification is pending.
 

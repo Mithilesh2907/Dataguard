@@ -13,6 +13,10 @@
 | Remote contracts | Architecture and sequence diagrams, ER diagram, logical Delta schemas, endpoint shapes, job handoff and typed integration interfaces specify how future stages fit together. |
 | Handoff | Manual PowerShell steps include expected results and troubleshooting. Foundation tests are provided as source. Perform static checks only. |
 
+## Stage 2 · Authorized
+
+Deliver the manual setup notebook, Delta schema definitions, immutable Bronze ingestion, column profiles, 18 rule operators, severity-aware routing and run-scoped Gold reports. Acceptance includes five synthetic dataset families, retry and scoring checks, a configurable generator and a manual workspace walkthrough. Review statically.
+
 ## Remaining gates
 
 | Stage | Deliverables after authorization | Acceptance boundary |

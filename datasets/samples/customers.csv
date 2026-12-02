@@ -1,0 +1,6 @@
+id,email,age
+1,one@example.org,28
+2,bad,17
+3,,31
+1,one@example.org,28
+4,four@example.org,unknown
