@@ -1,4 +1,6 @@
-# Manual setup · Stages 1–3
+# Manual setup · Stages 1–4
+
+The [Stage 4 browser walkthrough](docs/STAGE_4.md) covers frontend startup, the complete upload-to-report workflow, expected sample results, recovery and manual browser tests.
 
 The [Stage 3 backend walkthrough](docs/STAGE_3.md) covers upgrading an existing installation, configuring a Lakeflow job and warehouse, authentication, uploading a dataset, polling, remediation, exports and tests.
 
@@ -74,7 +76,7 @@ Set-Location 'D:\my_projects\Dataguard\frontend'
 npm.cmd run dev
 ```
 
-Expect the Vite address `http://127.0.0.1:5173`. Open it and look for **Local API — Responding** and **Databricks workspace — Unconfigured**. Use **Check again** to refresh. End either process with Ctrl+C in its terminal.
+Expect the Vite address `http://127.0.0.1:5173`. Open it and expand **Connection status** on the sign-in screen. With blank remote settings expect **Local API · Responding** and **Databricks · unconfigured**. Use **Check again** to refresh. End either process with Ctrl+C in its terminal.
 
 ## 6. Verify the contract and run the foundation tests manually
 
@@ -84,7 +86,7 @@ Use a third PowerShell terminal for the following checks.
 Invoke-RestMethod 'http://127.0.0.1:8000/api/v1/health' | ConvertTo-Json -Compress
 ```
 
-With blank remote settings expect `{"status":"ok","databricks":"unconfigured"}`. Open `http://127.0.0.1:8000/docs` to inspect the route. Stop the backend, click **Check again** and expect **Unavailable**. Restart the backend and retry to recover. A configured host produces **Host supplied · unverified**. It does not trigger a remote probe.
+With blank remote settings expect `{"status":"ok","databricks":"unconfigured"}`. Open `http://127.0.0.1:8000/docs` to inspect the route. Stop the backend, click **Check again** and expect an error with **Retry**. Restart the backend and retry to recover. A configured host produces **Databricks · unverified**. Sign in and select **Check connection** for the live probe.
 
 ```powershell
 Set-Location 'D:\my_projects\Dataguard\backend'

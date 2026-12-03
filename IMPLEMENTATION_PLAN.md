@@ -21,6 +21,10 @@ Deliver the manual setup notebook, Delta schema definitions, immutable Bronze in
 
 Deliver local authentication, owner-scoped metadata and reports, immutable uploads and job manifests, asynchronous submission, polling, cancellation and retry, remediation with revalidation, bounded exports, a manual Lakeflow template, API documentation and isolated backend tests. Acceptance follows a version from upload to published reports, including partial-failure recovery and rejection of cross-owner access. Perform static inspection only.
 
+## Stage 4 · Authorized
+
+Connect the React application to the existing versioned API. Deliver account entry, responsive navigation and themes, overview, dataset/version management, profiling, rule editing, job controls and polling, remediation, exports and settings. Acceptance traces a real CSV upload through a published run, a rule change and a corrected record. Cover loading, empty, disconnected, expired-session and error states, add test sources, and document the manual browser walkthrough. Static inspection only.
+
 ## Remaining gates
 
 | Stage | Deliverables after authorization | Acceptance boundary |

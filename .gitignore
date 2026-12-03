@@ -20,6 +20,8 @@ __pycache__/
 .pytest_cache/
 .coverage
 node_modules/
+frontend/test-results/
+frontend/playwright-report/
 dist/
 *.tsbuildinfo
 .vscode/

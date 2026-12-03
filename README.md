@@ -2,7 +2,7 @@
 
 DataGuard is a staged data quality and pipeline observability project for a Windows workstation and Databricks. It addresses a practical question after each upload: which records passed, which failed, and which rules explain the result?
 
-**Through Stage 3** FastAPI supports local accounts, uploads, rules, Lakeflow execution, published reports, quarantine revalidation and exports. The local React page displays API health. The full workflow is available through the backend source and its [manual verification guide](docs/STAGE_3.md). The operational React screens belong to Stage 4.
+**Through Stage 4** The React workspace connects to FastAPI for local accounts, uploads, rules, Lakeflow runs, published reports, quarantine revalidation and exports. The [browser verification guide](docs/STAGE_4.md) follows one customer file through its original, rule-validated and corrected publications. The [backend walkthrough](docs/STAGE_3.md) provides the equivalent PowerShell workflow.
 
 ## Intended data flow
 
@@ -29,14 +29,14 @@ SQLite records ownership, configuration and execution references. Spark will pre
 
 | Location | Purpose |
 | --- | --- |
-| `frontend/` | TypeScript, React, Vite, Tailwind and TanStack Query. Router, Recharts and React Flow dependencies are declared for later screens. |
-| `backend/` | Python, FastAPI, SQLAlchemy, Alembic, tests and typed Databricks integration interfaces. |
-| `databricks/` | Reserved notebook, Spark module, job, Delta SQL and test directories. |
-| `datasets/` | Reserved for synthetic source samples and their generator. |
+| `frontend/` | React/TypeScript application, Vite, Tailwind, TanStack Query, routed screens, Recharts quality history, React Flow task dependencies and browser tests. |
+| `backend/` | FastAPI routes, metadata persistence, migrations, Databricks adapters and backend tests. |
+| `databricks/` | Notebooks, Spark modules, Lakeflow job template, Delta schemas and data engineering tests. |
+| `datasets/` | Synthetic source samples, an example manifest and the configurable generator. |
 | `docs/` | Architecture and cross-stage contracts. |
 
 Start with [Windows setup and expected results](SETUP.md). Read the [architecture](docs/ARCHITECTURE.md), [API contracts](docs/API_REFERENCE.md), [metadata design](docs/DATABASE_DESIGN.md) and [Delta schemas](docs/DELTA_SCHEMAS.md) to follow a batch across components. The [implementation plan](IMPLEMENTATION_PLAN.md) and [status record](PROJECT_STATUS.md) track scope and verification.
 
 ## Current limits
 
-The health response describes the local API process. Entering a workspace host changes its label to unverified. Authentication, remote connectivity and data quality results first require the corresponding later stages and manual setup. The initial operating target is a single local backend and a small Free Edition learning workspace. Additional source adapters, such as PostgreSQL or a REST source, can later reuse the version, batch and manifest contracts.
+The health response describes the local API process. After signing in, use **Check connection** to verify the workspace and warehouse. The operating target is a single local backend and a manually configured Free Edition workspace. Browser, API and Databricks runtime verification is pending. Advanced observability is scheduled for Stage 5.

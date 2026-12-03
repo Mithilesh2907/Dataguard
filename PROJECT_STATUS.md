@@ -1,19 +1,27 @@
 # Project status
 
-**Stage 3 of 6 · Backend and orchestration source complete · Runtime verification pending**
+**Stage 4 of 6 · React frontend and end-to-end MVP source complete · Runtime verification pending**
 
-The owner authorized Stage 3 after the core data engineering handoff. Stage 4 awaits explicit advancement.
+The owner authorized Stage 4 after the backend handoff. Stage 5 awaits explicit advancement.
 
 | Stage | Source status |
 | --- | --- |
 | 1 · Foundation and architecture | Complete. Local setup and runtime acceptance remain with the owner. |
 | 2 · Databricks and core data engineering | Source complete. Manual runtime verification pending. |
 | 3 · FastAPI backend and orchestration | Source complete. Unit, integration and workspace verification pending. |
-| 4 · React frontend and end-to-end MVP | Pending. |
+| 4 · React frontend and end-to-end MVP | Source complete. Browser and end-to-end runtime verification pending. |
 | 5 · Advanced observability | Pending. |
 | 6 · Quality, security and final documentation | Pending. |
 
-## Stage 3 handoff
+## Stage 4 handoff
+
+- **Source changes** Updated frontend entry UI, styles, package manifest and page title. Added the typed HTTP client, workspace types, shared form/table/status components, task graph and pages for overview, settings, datasets, profiles, rules, pipeline runs, quarantine and exports. Added browser test configuration and test sources. Updated the root plan, setup, README, status and test artifact ignores.
+- **Integration** The browser uses the existing versioned FastAPI routes. Workspace verification gates processing controls. Submissions retain their key for an unchanged mounted form. Run details poll active jobs and link to version/run-specific reports. Schema, profile, record and metric displays use backend publications. Confirmed archive, cancellation, exclusion and correction controls use the Stage 3 contracts.
+- **Handoff** See docs/STAGE_4.md for exact local startup commands, sample rule definitions, expected 40% and 60% publications and the manual recovery checklist. Runtime prerequisites include Stage 3 migration, a configured job and warehouse, and the updated frontend dependencies.
+- **Verification** Static inspection only. Playwright sources cover account entry, health failure/retry, authenticated paging, expired sessions, disconnected controls and idempotent upload replay. Tests, typechecking with installed project dependencies, production build, visual inspection and the real upload-to-export run remain unexecuted.
+- **Assumptions and limits** Modern Chromium-compatible browser, local single-worker API, one tab-scoped bearer session and explicit connection verification after a reload. Interval controls depend on the backend scheduler. Exports inherit the API's 5,000-row request limit. No known missing Stage 4 source deliverables. Drift, freshness, lineage, alerts and advanced reporting are reserved for Stage 5.
+
+## Stage 3 historical handoff
 
 - **Backend sources** Added auth, context, datasets, pipelines, rules, reports, remediation and settings API modules, request schemas, HTTP limits/error handling, workspace/SQL adapter, execution and scheduling services. Updated app startup, configuration, integration contracts, metadata models and dependencies. Revision 0002 adds session digests and durable per-owner submission reservations.
 - **Databricks sources** Added databricks/jobs/dataguard.json and databricks/src/remediation.py. Updated Bronze candidate reads and Silver/quarantine processing for audited revalidation. Original source files and Bronze rows remain available across edits and exclusions.
