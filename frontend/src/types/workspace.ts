@@ -63,6 +63,7 @@ export interface Preferences {
   schedule_enabled: boolean;
 }
 export interface Dashboard {
+  active_alerts: number;
   registered_datasets: number;
   total_records: number;
   invalid_records: number;

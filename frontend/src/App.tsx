@@ -16,6 +16,11 @@ import {
   Settings,
   Sun,
   ShieldAlert,
+  Bell,
+  History,
+  Network,
+  Clock,
+  TrendingUp,
 } from "lucide-react";
 import { api, sessionToken, setSession, useRead } from "./api/client";
 import { apiBase, getHealth } from "./api/health";
@@ -32,6 +37,7 @@ import { Datasets, DatasetDetail, Profiling } from "./pages/Datasets";
 import { Rules } from "./pages/Rules";
 import { Pipelines, RunDetail } from "./pages/Pipelines";
 import { Quarantine, Exports } from "./pages/Quarantine";
+import { Alerts, ObservationPage } from "./pages/Observability";
 import type { Preferences } from "./types/workspace";
 
 function Access() {
@@ -181,6 +187,11 @@ const links = [
   { to: "/rules", name: "Validation rules", icon: ListChecks },
   { to: "/pipelines", name: "Pipelines", icon: GitBranch },
   { to: "/quarantine", name: "Quarantine", icon: ShieldAlert },
+  { to: "/schema-history", name: "Schema history", icon: History },
+  { to: "/drift", name: "Data drift", icon: TrendingUp },
+  { to: "/freshness", name: "Freshness", icon: Clock },
+  { to: "/lineage", name: "Data lineage", icon: Network },
+  { to: "/alerts", name: "Alerts", icon: Bell },
   { to: "/exports", name: "Exports", icon: FileDown },
   { to: "/settings", name: "Settings", icon: Settings },
 ];
@@ -197,6 +208,35 @@ function Shell() {
   const [connectionError, setConnectionError] = useState("");
   const me = useRead<{ email: string }>("/auth/me"),
     prefs = useRead<Preferences>("/settings");
+  const cache = useQueryClient();
+  const notifications = useQuery({
+    queryKey: ["notification-sync"],
+    enabled: connected,
+    retry: false,
+    refetchInterval: 60000,
+    refetchOnWindowFocus: false,
+    queryFn: async ({ signal }) => {
+      const result = await api<{ processed: number; open: number }>(
+        "/alerts/sync",
+        "POST",
+        undefined,
+        undefined,
+        signal,
+      );
+      const previous = cache.getQueryData<{ open: number }>([
+        "notification-sync",
+      ]);
+      if (result.processed || previous?.open !== result.open) {
+        void cache.invalidateQueries({
+          predicate: (q) =>
+            q.queryKey[0] === "api" &&
+            (q.queryKey[1] === "/dashboard" ||
+              String(q.queryKey[1]).startsWith("/alerts?")),
+        });
+      }
+      return result;
+    },
+  });
   useEffect(() => {
     if (notice) {
       const t = setTimeout(() => setNotice(""), 4000);
@@ -289,6 +329,15 @@ function Shell() {
             </button>
             <strong>Workspace</strong>
             <div className="topright">
+              {connected && notifications.data && (
+                <Link
+                  to="/alerts"
+                  aria-label={notifications.data.open + " open alerts"}
+                >
+                  <Bell size={16} />
+                  {notifications.data.open}
+                </Link>
+              )}
               <span>{me.data?.email}</span>
               <button
                 aria-label="Switch color theme"
@@ -325,6 +374,20 @@ function Shell() {
               <Route path="/pipelines" element={<Pipelines />} />
               <Route path="/runs/:id" element={<RunDetail />} />
               <Route path="/quarantine" element={<Quarantine />} />
+              <Route
+                path="/schema-history"
+                element={<ObservationPage mode="schema" />}
+              />
+              <Route path="/drift" element={<ObservationPage mode="drift" />} />
+              <Route
+                path="/freshness"
+                element={<ObservationPage mode="freshness" />}
+              />
+              <Route
+                path="/lineage"
+                element={<ObservationPage mode="lineage" />}
+              />
+              <Route path="/alerts" element={<Alerts />} />
               <Route path="/exports" element={<Exports />} />
               <Route path="/settings" element={<SettingsPage />} />
               <Route

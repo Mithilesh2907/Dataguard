@@ -9,9 +9,9 @@ from sqlalchemy import func, select
 
 from app.api.context import DB, Owner, Limit, Offset, dataset, list_page, public, utcnow
 from app.integrations.databricks.client import digest
-from app.models.metadata import Dataset, DatasetVersion, Pipeline
+from app.models.metadata import Dataset, DatasetVersion, Pipeline, PipelineRun
 from app.schemas.requests import DatasetEdit
-from app.services.execution import dispatch, fingerprint, replay, reserve, uid
+from app.services.execution import TERMINAL, dispatch, fingerprint, replay, reserve, uid
 
 router = APIRouter(tags=["datasets"])
 Key = Annotated[str,Header(alias="Idempotency-Key",min_length=1,max_length=64,pattern=r"^[a-zA-Z0-9_.:-]+$")]
@@ -100,6 +100,9 @@ def upload(request,db,owner,key,file,options,name,description,id=None):
         if not sub:
             if id:
                 obj = dataset(db,owner,id,True)
+                if db.scalar(select(PipelineRun.id).where(PipelineRun.dataset_id==obj.id,
+                             PipelineRun.status.not_in(TERMINAL)).limit(1)):
+                    raise HTTPException(409,"Finish and reconcile the earlier run before selecting a version baseline")
                 pipeline = db.scalar(select(Pipeline).where(Pipeline.dataset_id==obj.id).order_by(Pipeline.created_at,Pipeline.id))
             else:
                 obj = Dataset(id=uid(),owner_id=owner.id,name=name,description=description)

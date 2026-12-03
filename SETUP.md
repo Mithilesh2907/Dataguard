@@ -1,4 +1,6 @@
-# Manual setup · Stages 1–4
+# Manual setup · Stages 1–5
+
+For an existing installation, follow the [Stage 5 upgrade and verification guide](docs/STAGE_5.md) for the migration, Gold tables and updated eight-task job.
 
 The [Stage 4 browser walkthrough](docs/STAGE_4.md) covers frontend startup, the complete upload-to-report workflow, expected sample results, recovery and manual browser tests.
 
@@ -59,7 +61,7 @@ Alembic applies versioned schema changes. In a fresh installation the upgrade be
 .\.venv\Scripts\python.exe -m alembic check
 ```
 
-The first command prints SQL without connecting. The second applies both revisions. Expect current to include `0002_submissions (head)` and check to report no new upgrade operations. The health endpoint itself does not depend on database initialization.
+The first command prints SQL without connecting. The second applies all pending revisions. Expect current to include `0003_observations (head)` and check to report no new upgrade operations. The health endpoint itself does not depend on database initialization.
 
 ## 5. Start both local processes
 

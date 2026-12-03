@@ -60,6 +60,7 @@ export function Overview() {
                     ? "—"
                     : d.quality_score.toFixed(1) + "%",
                 "Invalid records": d.invalid_records,
+                  "Active alerts": d.active_alerts,
                 "Pipeline success":
                   d.pipeline_success_rate === null
                     ? "—"

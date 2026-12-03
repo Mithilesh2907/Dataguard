@@ -2,7 +2,7 @@
 
 DataGuard is a staged data quality and pipeline observability project for a Windows workstation and Databricks. It addresses a practical question after each upload: which records passed, which failed, and which rules explain the result?
 
-**Through Stage 4** The React workspace connects to FastAPI for local accounts, uploads, rules, Lakeflow runs, published reports, quarantine revalidation and exports. The [browser verification guide](docs/STAGE_4.md) follows one customer file through its original, rule-validated and corrected publications. The [backend walkthrough](docs/STAGE_3.md) provides the equivalent PowerShell workflow.
+**Core workflow** The React workspace connects to FastAPI for local accounts, uploads, rules, Lakeflow runs, published reports, quarantine revalidation and exports. The [browser verification guide](docs/STAGE_4.md) follows one customer file through its original, rule-validated and corrected publications. The [backend walkthrough](docs/STAGE_3.md) provides the equivalent PowerShell workflow.
 
 ## Intended data flow
 
@@ -39,4 +39,4 @@ Start with [Windows setup and expected results](SETUP.md). Read the [architectur
 
 ## Current limits
 
-The health response describes the local API process. After signing in, use **Check connection** to verify the workspace and warehouse. The operating target is a single local backend and a manually configured Free Edition workspace. Browser, API and Databricks runtime verification is pending. Advanced observability is scheduled for Stage 5.
+The health response describes the local API process. After signing in, use **Check connection** to verify the workspace and warehouse. The operating target is a single local backend and a manually configured Free Edition workspace. Browser, API and Databricks runtime verification is pending. Stage 5 adds schema and statistical drift, freshness, application lineage, acknowledged alerts and advanced exports. See the [observability walkthrough](docs/STAGE_5.md) for expected sample results.

@@ -58,7 +58,12 @@ def timestamp(ms):
 REPORTS = {"bronze":("bronze","records","record_id"),"silver":("silver",None,"record_id"),
     "quarantine":("quarantine","records","record_id"),"schema":("bronze","schema_snapshots","batch_id"),
     "profile":("gold","column_profiles","column_name"),"quality":("gold","dataset_quality","run_id"),
-    "violations":("gold","rule_results","rule_id")}
+    "violations":("gold","rule_results","rule_id"),
+    "schema_events":("gold","schema_events","column_path,event_id"),
+    "drift":("gold","data_drift","column_name,metric"),
+    "freshness_checks":("gold","freshness_checks","checked_at,check_id"),
+    "task_metrics":("gold","pipeline_metrics","task_key,attempt"),
+    "remediation_history":("quarantine","remediation_history","event_id")}
 
 
 class Remote:
@@ -149,7 +154,9 @@ class Remote:
         name = name or "validated_"+UUID(version.dataset_id).hex
         table = f"{self.layout['catalog']}.{self.layout[layer+'_schema']}.{name}"
         params = dict(dataset_id=version.dataset_id,batch_id=version.batch_id,version_id=version.id)
-        if kind not in {"bronze","schema"}:
+        if kind=="remediation_history":
+            params["revalidation_run_id"]=run.id
+        elif kind not in {"bronze","schema"}:
             params["run_id"] = run.id
         if record_id:
             params["record_id"] = str(record_id)

@@ -370,6 +370,12 @@ class Alert(Base):
     )
 
 
+class ObservationReceipt(Base):
+    __tablename__ = "observation_receipts"
+    run_id: Mapped[str] = mapped_column(ForeignKey("pipeline_runs.id"), primary_key=True)
+    ingested_at: Mapped[datetime | None] = mapped_column(DateTime())
+
+
 class LoginSession(Base):
     __tablename__ = "login_sessions"
     digest: Mapped[str] = mapped_column(String(64), primary_key=True)

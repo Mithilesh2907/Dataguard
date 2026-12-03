@@ -6,7 +6,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.health import router
 from app.core.config import Settings
-from app.api import auth, datasets, pipelines, remediation, reports, rules, settings as preferences
+from app.api import auth, datasets, observability, pipelines, remediation, reports, rules, settings as preferences
 from app.core.http import RequestLimit, install_handlers
 from app.database.connection import metadata_engine
 from app.integrations.databricks.client import Remote
@@ -35,11 +35,11 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.add_middleware(
         CORSMiddleware,
         allow_origins=config.cors_origins,
-        allow_methods=["GET","POST","PATCH","DELETE"],
+        allow_methods=["GET","POST","PUT","PATCH","DELETE"],
         allow_headers=["Accept","Authorization","Content-Type","Idempotency-Key"],
     )
     app.include_router(router, prefix="/api/v1")
-    for module in (auth,datasets,pipelines,rules,reports,remediation,preferences):
+    for module in (auth,datasets,pipelines,rules,reports,remediation,preferences,observability):
         app.include_router(module.router,prefix="/api/v1")
     return app
 

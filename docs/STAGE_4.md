@@ -13,7 +13,7 @@ This checklist uses the real local FastAPI service and your configured Databrick
    .\.venv\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8000
    ```
 
-   Expect revision 0002_submissions at head and the local Uvicorn address.
+   Expect revision 0003_observations at head and the local Uvicorn address.
 3. In a second terminal run:
 
    ```powershell

@@ -195,14 +195,18 @@ function Download({
       <h2>Download report</h2>
       <Action
         label="Download export"
-        disabled={report !== "runs" && !ctx.connected}
+        disabled={
+          !["runs", "alerts", "lineage"].includes(report) && !ctx.connected
+        }
         submit={async (f) => {
           const format = str(f, "format");
           const path = pathWith("/exports", {
             dataset_id: id,
             report,
             format,
-            run_id: report === "runs" ? undefined : str(f, "run"),
+            run_id: ["runs", "alerts"].includes(report)
+              ? undefined
+              : str(f, "run"),
             offset: Number(str(f, "offset")),
             limit: Number(str(f, "limit")),
           });
@@ -219,6 +223,14 @@ function Download({
               profile: "Column profiles",
               violations: "Rule results",
               runs: "Pipeline history",
+              schema: "Schema snapshot",
+              schema_events: "Schema changes",
+              drift: "Data drift comparisons",
+              freshness_checks: "Freshness observations",
+              task_metrics: "Pipeline task metrics",
+              alerts: "Dataset alerts",
+              lineage: "Application lineage",
+              remediation_history: "Correction audit",
             }).map(([v, name]) => (
               <option key={v} value={v}>
                 {name}
@@ -226,7 +238,7 @@ function Download({
             ))}
           </select>
         </label>
-        {report !== "runs" && (
+        {!["runs", "alerts"].includes(report) && (
           <label>
             Published run ID (blank for latest)
             <input name="run" key={initialRun} defaultValue={initialRun} />

@@ -1,5 +1,11 @@
 import { test, expect } from "@playwright/test";
 
+test.beforeEach(async ({ page }) => {
+  await page.route("**/api/v1/alerts/sync", (r) =>
+    r.fulfill({ json: { open: 0, processed: 0 } }),
+  );
+});
+
 test("public status displays the backend response", async ({ page }) => {
   await page.route("**/api/v1/health", (r) =>
     r.fulfill({ json: { status: "ok", databricks: "unconfigured" } }),
@@ -139,13 +145,11 @@ test("unchanged upload reuses its key and opens the accepted run", async ({
   await page.getByRole("button", { name: "Check connection" }).click();
   await page.getByText("Register dataset", { exact: true }).click();
   await page.getByLabel("Dataset name").fill("Customer check");
-  await page
-    .getByLabel("Source file")
-    .setInputFiles({
-      name: "customers.csv",
-      mimeType: "text/csv",
-      buffer: Buffer.from("id\n1\n"),
-    });
+  await page.getByLabel("Source file").setInputFiles({
+    name: "customers.csv",
+    mimeType: "text/csv",
+    buffer: Buffer.from("id\n1\n"),
+  });
   await page.getByRole("button", { name: "Register and upload" }).click();
   await expect(page.getByRole("alert")).toContainText("Workspace unavailable");
   await page.getByRole("button", { name: "Check connection" }).click();

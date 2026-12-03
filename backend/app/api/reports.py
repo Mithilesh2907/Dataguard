@@ -11,20 +11,29 @@ from fastapi.responses import StreamingResponse
 from sqlalchemy import func, select
 
 from app.api.context import DB, Owner, Limit, Offset, dataset, page, public
-from app.models.metadata import Dataset, DatasetVersion, PipelineRun
+from app.api.observability import lineage
+from app.models.metadata import Alert, Dataset, DatasetVersion, PipelineRun
 from app.schemas.requests import Severity
 from app.services.execution import published
 
 router = APIRouter(tags=["reports"])
 
 
-def selection(db,owner,id,version_id,run_id):
+def selection(db,owner,id,version_id,run_id,kind=None):
+    if run_id and kind in {"schema","schema_events","task_metrics"}:
+        dataset(db,owner,id)
+        run=db.get(PipelineRun,str(run_id))
+        if not run or run.dataset_id!=str(id) or (version_id and run.version_id!=str(version_id)):
+            raise HTTPException(404,"Run unavailable")
+        if run.status not in {"succeeded","failed","canceled","skipped"}:
+            raise HTTPException(409,"Select a terminal run for diagnostic history")
+        return db.get(DatasetVersion,run.version_id),run
     run = published(db,owner,id,version_id,run_id)
     return db.get(DatasetVersion,run.version_id),run
 
 
 def read(request,db,owner,id,version_id,run_id,kind,offset,limit,**filters):
-    version,run = selection(db,owner,id,version_id,run_id)
+    version,run = selection(db,owner,id,version_id,run_id,kind)
     rows = request.app.state.remote.read(kind,version,run,offset,limit+1,**filters)
     return dict(page(rows,offset,limit),dataset_id=run.dataset_id,version_id=version.id,run_id=run.id)
 
@@ -47,7 +56,7 @@ def report_route(kind):
     router.add_api_route("/datasets/{id}/"+kind,endpoint,methods=["GET"],name="dataset_"+kind)
 
 
-for kind in ("schema","profile","quality","violations"):
+for kind in ("schema","profile","quality","violations","schema_events","drift","freshness_checks","task_metrics"):
     report_route(kind)
 
 
@@ -67,16 +76,26 @@ def csv_field(value):
 
 
 @router.get("/exports")
-def export(dataset_id: UUID,report: Literal["silver","quarantine","profile","quality","violations","runs"],
+def export(dataset_id: UUID,report: Literal["silver","quarantine","profile","quality","violations","runs","schema","schema_events","drift","freshness_checks","task_metrics","alerts","lineage","remediation_history"],
            request: Request,db: DB,owner: Owner,format: Literal["csv","json"]="csv",run_id: UUID | None=None,
            offset: Offset=0,limit: int=Query(1000,ge=1,le=5000)):
     dataset(db,owner,dataset_id)
-    if report=="runs":
+    if report=="lineage":
+        graph=lineage(dataset_id,db,owner,run_id)
+        parents={}
+        for edge in graph["edges"]:
+            parents.setdefault(edge["target"],[]).append(edge["source"])
+        pages=iter([[dict(node,origin="application",run_id=graph["run_id"],upstream=parents.get(node["id"],[]))
+                     for node in graph["nodes"][offset:offset+limit]]])
+    elif report=="alerts":
+        pages=iter([[public(a) for a in db.scalars(select(Alert).where(Alert.dataset_id==str(dataset_id))
+                    .order_by(Alert.created_at,Alert.id).offset(offset).limit(limit))]])
+    elif report=="runs":
         metadata = [public(r) for r in db.scalars(select(PipelineRun).where(PipelineRun.dataset_id==str(dataset_id))
                     .order_by(PipelineRun.created_at,PipelineRun.id).offset(offset).limit(limit))]
         pages = iter([metadata])
     else:
-        version,run = selection(db,owner,dataset_id,None,run_id)
+        version,run = selection(db,owner,dataset_id,None,run_id,report)
         remote = request.app.state.remote
         def fetch_pages():
             position = 0
@@ -150,4 +169,5 @@ def dashboard(request: Request,db: DB,owner: Owner):
         quality_score=100*(total-invalid)/total if total else None,
         pipeline_success_rate=100*counts.get("succeeded",0)/finished if finished else None,
         recent_runs=[public(r) for r in runs[:10]],quality_trend=[summaries[r.id] for r in reversed(successes[:30])],
-        datasets_requiring_attention=[r["dataset_id"] for r in rows if r["invalid_records"]],active_alerts=None)
+        datasets_requiring_attention=[r["dataset_id"] for r in rows if r["invalid_records"]],
+        active_alerts=db.scalar(select(func.count(Alert.id)).join(Dataset).where(*scope,Alert.acknowledged_at.is_(None))))

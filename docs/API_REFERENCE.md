@@ -44,7 +44,7 @@ CSV options are header (boolean), delimiter and encoding. JSON accepts multiLine
 
 | Method and path | Request and response |
 | --- | --- |
-| GET /dashboard | Owner-scoped active dataset count, counts and weighted quality across latest successful runs, pipeline success rate, recent runs, up to 30 successful run metrics and datasets with rejects. Active alert count is null pending Stage 5. |
+| GET /dashboard | Owner-scoped active dataset count, counts and weighted quality across latest successful runs, pipeline success rate, recent runs, up to 30 successful run metrics and datasets with rejects. active_alerts counts unacknowledged notifications for active datasets. |
 | GET /datasets/{id}/preview | layer=bronze or silver, optional version_id and run_id. Returns ordered records plus source_columns. Silver typed records appear under values. |
 | GET /datasets/{id}/schema | Spark schema snapshots, with schema_json as serialized StructType JSON. |
 | GET /datasets/{id}/profile | Column profile rows. |
@@ -53,10 +53,25 @@ CSV options are header (boolean), delimiter and encoding. JSON accepts multiLine
 | GET /quarantine | Required dataset_id, optional version_id, run_id, highest severity (severity), failed rule_id, offset and limit. |
 | GET /remediation | Required source_run_id, optional pagination. Returns immutable local event references and revalidation run IDs. |
 | POST /remediation | JSON source_run_id, record_id, action and complete corrected_values for correct. Other actions are exclude and resolve_duplicate. Returns 202 with event_id and run references. |
-| GET /exports | Required dataset_id and report (silver, quarantine, profile, quality, violations, runs). Optional run_id, format=csv/json, offset and limit. Returns an attachment. |
+| GET /exports | Required dataset_id and report (silver, quarantine, profile, quality, violations, runs, schema, schema_events, drift, freshness_checks, task_metrics, alerts, lineage, remediation_history). Optional run_id, format=csv/json, offset and limit. Returns an attachment. |
 
 Report reads default to the latest successful run, optionally within the chosen version. Pin the run ID when paging. Analytical responses include dataset_id, version_id and run_id. All list pages include items, offset, limit and has_more; default page size is 50 and the limit is 200. Exports default to 1,000 rows with a maximum of 5,000 per request. Analytical exports fetch 100 rows per warehouse query. Repeat with offset and the same run ID for larger extracts. Discard an interrupted download and replay it.
 
-Errors include error.code, error.message and error.request_id. Common HTTP statuses are 401 for authentication, 404 for unavailable objects, 409 for conflicts or unpublished output, 413 for upload limits, 422 for invalid input and 503 for unavailable dependencies. Unavailable and unowned dataset IDs return the same response. Provider diagnostics stay in Lakeflow. Scheduled freshness, drift, lineage, alerts and advanced exports are assigned to Stage 5.
+Errors include error.code, error.message and error.request_id. Common HTTP statuses are 401 for authentication, 404 for unavailable objects, 409 for conflicts or unpublished output, 413 for upload limits, 422 for invalid input and 503 for unavailable dependencies. Unavailable and unowned dataset IDs return the same response. Provider diagnostics stay in Lakeflow.
+
+## Observability endpoints
+
+| Method and path | Contract |
+| --- | --- |
+| GET /datasets/{id}/schema-history | Paginated terminal runs with version and pinned baseline identifiers. |
+| GET /datasets/{id}/schema_events, /drift, /freshness_checks, /task_metrics | Ordered report pages. Supply run_id for reproducibility. Schema snapshots, schema events and task diagnostics also accept owner-scoped failed terminal runs. |
+| GET /datasets/{id}/freshness | Live UTC status, last successful ingestion, configured interval and next due time. |
+| GET /lineage | Required dataset_id and optional run_id. Returns origin=application, nodes, edges and execution state. |
+| GET, PUT /alerts/configurations | Required dataset_id. PUT replaces the policy containing interval_minutes, quality_floor, drift thresholds and enabled_kinds. See the walkthrough for units and defaults. |
+| GET /alerts | Filter by dataset_id, severity, kind and status (open, acknowledged or all). Paginated owner inbox. |
+| POST /alerts/sync | Reconcile bounded runs and capture notifications. Returns processed and open counts. |
+| PATCH /alerts/{id} | Send {"acknowledged":true} to record the owner and time. Repeating the request preserves the first acknowledgement. |
+
+See the [Stage 5 walkthrough](STAGE_5.md) for comparison semantics and diagnostic access.
 
 Follow the [Stage 3 walkthrough](STAGE_3.md) for complete PowerShell examples.

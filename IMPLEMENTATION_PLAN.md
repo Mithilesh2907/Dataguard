@@ -25,6 +25,10 @@ Deliver local authentication, owner-scoped metadata and reports, immutable uploa
 
 Connect the React application to the existing versioned API. Deliver account entry, responsive navigation and themes, overview, dataset/version management, profiling, rule editing, job controls and polling, remediation, exports and settings. Acceptance traces a real CSV upload through a published run, a rule change and a corrected record. Cover loading, empty, disconnected, expired-session and error states, add test sources, and document the manual browser walkthrough. Static inspection only.
 
+## Stage 5 · Authorized
+
+Snapshot the previous published version and dataset thresholds at submission. Persist schema differences, statistical comparisons and freshness observations in Gold. Gate breaking changes before Silver publication. Expose owner-scoped history, drift, freshness, application lineage, configurable alerts, acknowledgement and bounded report downloads in FastAPI and React. Acceptance includes first-version, small-sample, stale, breaking-schema, cross-owner and duplicate-notification cases, source tests and a manual Free Edition walkthrough.
+
 ## Remaining gates
 
 | Stage | Deliverables after authorization | Acceptance boundary |

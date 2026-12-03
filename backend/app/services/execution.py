@@ -8,6 +8,7 @@ from fastapi import HTTPException
 from sqlalchemy import select
 
 from app.api.context import dataset, public, utcnow
+from app.services.monitoring import snapshot as monitoring_snapshot
 from app.integrations.databricks.contracts import RemoteError, RemoteErrorKind, WorkspacePort
 from app.models.metadata import (DatasetVersion, Pipeline, PipelineRun, PipelineTask,
                                 Submission, ValidationRule)
@@ -78,6 +79,8 @@ def reserve(db,owner,remote,version,pipeline,key,signature,*,source=None,events=
             PipelineRun.status=="succeeded").order_by(PipelineRun.ended_at.desc(),PipelineRun.created_at.desc(),PipelineRun.id.desc()).limit(1))
         prior_submission = db.get(Submission,prior.id) if prior else None
         snapshot["remediation"] = prior_submission.manifest.get("remediation",[]) if prior_submission else []
+    if "monitoring" not in snapshot:
+        snapshot.update(monitoring_snapshot(db,version))
     snapshot["run_id"] = run_id
     if events:
         snapshot["remediation"] = [*snapshot.get("remediation",[]),*events]

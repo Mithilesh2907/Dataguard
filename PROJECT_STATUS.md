@@ -1,8 +1,8 @@
 # Project status
 
-**Stage 4 of 6 · React frontend and end-to-end MVP source complete · Runtime verification pending**
+**Stage 5 of 6 · Advanced observability source complete · Runtime verification pending**
 
-The owner authorized Stage 4 after the backend handoff. Stage 5 awaits explicit advancement.
+The owner authorized Stage 5 and requested continuation after the usage interruption. Stage 6 awaits explicit advancement.
 
 | Stage | Source status |
 | --- | --- |
@@ -10,10 +10,20 @@ The owner authorized Stage 4 after the backend handoff. Stage 5 awaits explicit 
 | 2 · Databricks and core data engineering | Source complete. Manual runtime verification pending. |
 | 3 · FastAPI backend and orchestration | Source complete. Unit, integration and workspace verification pending. |
 | 4 · React frontend and end-to-end MVP | Source complete. Browser and end-to-end runtime verification pending. |
-| 5 · Advanced observability | Pending. |
+| 5 · Advanced observability | Source complete. Runtime and workspace verification pending. |
 | 6 · Quality, security and final documentation | Pending. |
 
-## Stage 4 handoff
+## Stage 5 handoff
+
+- **Databricks** Added comparisons.py, observation.py and notebooks 06–08. Updated runtime.py, schemas.json and the Lakeflow job. Three Gold tables record schema events, version comparisons and freshness observations. Breaking differences stop the job before Silver publication.
+- **Backend** Added monitoring.py, observability.py, an observation receipt model and migration 0003. Updated submission snapshots, version sequencing, scheduling, report selection, exports, dashboard counts, SQL allowlists, API registration and CORS.
+- **Frontend** Added Observability.tsx and connected schema history, drift, freshness, application lineage and alerts to routing, notification refresh, dashboard counts, filters, threshold controls and export choices. Updated the workspace types, sidebar styles and existing browser test interception.
+- **Documentation** Updated the implementation plan, README, setup, API and schema references and previous setup walkthroughs. docs/STAGE_5.md covers the upgrade, thresholds, baseline selection, Free Edition limits and manual verification.
+- **Tests written, unexecuted** databricks/tests/test_observability.py covers structural changes, rename suggestions, sample floors, PSI and threshold boundaries. backend/tests/test_observability_api.py covers baseline selection, freshness, policy validation, owner isolation, delivery deduplication and acknowledgement.
+- **Verification and assumptions** Static source inspection only. Dependency resolution, migrations, frontend typechecking/rendering, test runs, Delta schema evolution, warehouse SQL and job execution await owner verification. Historical comparison needs a successful earlier version. Freshness notifications require synchronization through a connected application or enabled scheduler. No known missing Stage 5 source deliverables.
+- **Next stage** Stage 6 covers project-wide quality, security and final documentation after explicit advancement.
+
+## Stage 4 historical handoff
 
 - **Source changes** Updated frontend entry UI, styles, package manifest and page title. Added the typed HTTP client, workspace types, shared form/table/status components, task graph and pages for overview, settings, datasets, profiles, rules, pipeline runs, quarantine and exports. Added browser test configuration and test sources. Updated the root plan, setup, README, status and test artifact ignores.
 - **Integration** The browser uses the existing versioned FastAPI routes. Workspace verification gates processing controls. Submissions retain their key for an unchanged mounted form. Run details poll active jobs and link to version/run-specific reports. Schema, profile, record and metric displays use backend publications. Confirmed archive, cancellation, exclusion and correction controls use the Stage 3 contracts.

@@ -10,7 +10,7 @@ from app.schemas.requests import Input, Name, PipelineInput, RunInput
 from app.services.execution import TERMINAL, dispatch, fingerprint, refresh, replay, reserve
 
 router = APIRouter(tags=["execution"])
-TASKS = ["ingest","profile","evaluate","split","gold"]
+TASKS = ["ingest","schema_check","profile","evaluate","split","gold","drift","freshness"]
 
 
 class PipelineEdit(Input):

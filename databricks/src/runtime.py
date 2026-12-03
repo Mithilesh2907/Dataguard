@@ -59,7 +59,10 @@ class Context:
         table = self.table(key)
         if self.spark.catalog.tableExists(table):
             df = df.select(*self.spark.table(table).columns)
-        df.write.format("delta").mode("overwrite").option("replaceWhere", predicate).saveAsTable(table)
+        writer = df.write.format("delta").mode("overwrite").option("replaceWhere", predicate)
+        if key.startswith("silver.validated_"):
+            writer = writer.option("mergeSchema","true")
+        writer.saveAsTable(table)
 
 
 def execute_task(spark, dbutils, key, operation):

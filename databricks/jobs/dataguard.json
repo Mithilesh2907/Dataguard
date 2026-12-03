@@ -69,10 +69,28 @@
       "timeout_seconds": 3600
     },
     {
-      "task_key": "profile",
+      "task_key": "schema_check",
       "depends_on": [
         {
           "task_key": "ingest"
+        }
+      ],
+      "notebook_task": {
+        "notebook_path": "/Workspace/Shared/DataGuard/notebooks/06_schema_drift",
+        "source": "WORKSPACE",
+        "base_parameters": {
+          "attempt": "{{task.execution_count}}"
+        }
+      },
+      "max_retries": 1,
+      "min_retry_interval_millis": 30000,
+      "timeout_seconds": 3600
+    },
+    {
+      "task_key": "profile",
+      "depends_on": [
+        {
+          "task_key": "schema_check"
         }
       ],
       "notebook_task": {
@@ -131,6 +149,42 @@
       ],
       "notebook_task": {
         "notebook_path": "/Workspace/Shared/DataGuard/notebooks/05_gold_metrics",
+        "source": "WORKSPACE",
+        "base_parameters": {
+          "attempt": "{{task.execution_count}}"
+        }
+      },
+      "max_retries": 1,
+      "min_retry_interval_millis": 30000,
+      "timeout_seconds": 3600
+    },
+    {
+      "task_key": "drift",
+      "depends_on": [
+        {
+          "task_key": "gold"
+        }
+      ],
+      "notebook_task": {
+        "notebook_path": "/Workspace/Shared/DataGuard/notebooks/07_data_drift",
+        "source": "WORKSPACE",
+        "base_parameters": {
+          "attempt": "{{task.execution_count}}"
+        }
+      },
+      "max_retries": 1,
+      "min_retry_interval_millis": 30000,
+      "timeout_seconds": 3600
+    },
+    {
+      "task_key": "freshness",
+      "depends_on": [
+        {
+          "task_key": "drift"
+        }
+      ],
+      "notebook_task": {
+        "notebook_path": "/Workspace/Shared/DataGuard/notebooks/08_freshness",
         "source": "WORKSPACE",
         "base_parameters": {
           "attempt": "{{task.execution_count}}"

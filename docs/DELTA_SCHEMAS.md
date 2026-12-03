@@ -17,7 +17,7 @@ Each row below lists the complete columns by expanding the named key groups in o
 | gold.pipeline_metrics | R, task_key STRING, attempt INT, state STRING, started_at TIMESTAMP, ended_at TIMESTAMP, duration_ms BIGINT | One task attempt. The backend tracks live execution in SQLite. |
 | gold.schema_events | R, previous_batch_id STRING, event_id STRING, change_kind STRING, column_path STRING, previous_type STRING, current_type STRING, details_json STRING, breaking BOOLEAN | One change relative to a previous snapshot. Rename candidates require review. Stage 5. |
 | gold.data_drift | R, previous_run_id STRING, metric STRING, column_name STRING, previous_value DOUBLE, current_value DOUBLE, threshold DOUBLE, sample_size BIGINT, outcome STRING, details_json STRING | One comparison per run/baseline/metric/column. Null column denotes dataset grain. Stage 5. |
-| gold.freshness_checks | dataset_id STRING, check_id STRING, checked_at TIMESTAMP, last_successful_ingestion TIMESTAMP, interval_minutes INT, next_expected_at TIMESTAMP, status STRING | One scheduled or manual observation per dataset/check. Stage 5. |
+| gold.freshness_checks | R, check_id STRING, checked_at TIMESTAMP, last_successful_ingestion TIMESTAMP, interval_minutes INT, next_expected_at TIMESTAMP, status STRING | One ingestion-time freshness observation per validation run, keyed by its run UUID. Stage 5. |
 
 ### Writes and reads
 

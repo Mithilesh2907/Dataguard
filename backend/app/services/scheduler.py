@@ -9,11 +9,26 @@ from sqlalchemy.orm import Session
 from app.api.pipelines import submit_version
 from app.models.metadata import Dataset, DatasetVersion, Pipeline, PipelineRun, User
 from app.services.execution import TERMINAL, fingerprint, refresh
+from app.services.monitoring import reconcile
 
 log = logging.getLogger("dataguard.scheduler")
 
 
 def tick(app):
+    with app.state.run_lock, Session(app.state.engine,expire_on_commit=False) as db:
+        running=db.scalars(select(PipelineRun).where(PipelineRun.remote_run_id.is_not(None),
+             PipelineRun.status.not_in(TERMINAL)).order_by(PipelineRun.created_at).limit(10)).all()
+        for run in running:
+            try:
+                refresh(db,app.state.remote,run)
+            except Exception:
+                db.rollback()
+                log.warning("run status unavailable")
+        try:
+            reconcile(db,app.state.remote)
+        except Exception:
+            db.rollback()
+            log.warning("observability refresh deferred")
     with Session(app.state.engine) as db:
         pipelines = db.scalars(select(Pipeline.id).join(Dataset).where(Dataset.archived_at.is_(None))).all()
     for pipeline_id in pipelines:
